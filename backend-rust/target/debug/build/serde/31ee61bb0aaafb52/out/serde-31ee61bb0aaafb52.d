@@ -1,0 +1,14 @@
+/home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/31ee61bb0aaafb52/out/serde-31ee61bb0aaafb52.d: /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/6d0b11390a6b9f5d/out/private.rs
+
+/home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/31ee61bb0aaafb52/out/libserde-31ee61bb0aaafb52.rlib: /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/6d0b11390a6b9f5d/out/private.rs
+
+/home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/31ee61bb0aaafb52/out/libserde-31ee61bb0aaafb52.rmeta: /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/6d0b11390a6b9f5d/out/private.rs
+
+/home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/home/liella/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/6d0b11390a6b9f5d/out/private.rs:
+
+# env-dep:OUT_DIR=/home/liella/projects/learning-sandbox/backend-rust/target/debug/build/serde/6d0b11390a6b9f5d/out
