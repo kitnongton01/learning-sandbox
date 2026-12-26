@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, patch},
 };
@@ -65,9 +65,25 @@ async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
 }
 
-async fn list_cases(State(state): State<AppState>) -> Json<Vec<Case>> {
+#[derive(Deserialize)]
+struct CaseFilter {
+    status: Option<String>,
+}
+
+async fn list_cases(
+    State(state): State<AppState>,
+    Query(filter): Query<CaseFilter>,
+) -> Json<Vec<Case>> {
     let cases = state.lock().unwrap();
-    Json(cases.clone())
+    let result = match filter.status {
+        Some(status) => cases
+            .iter()
+            .filter(|c| c.status == status)
+            .cloned()
+            .collect(),
+        None => cases.clone(),
+    };
+    Json(result)
 }
 
 async fn get_case(
