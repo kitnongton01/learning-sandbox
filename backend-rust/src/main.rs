@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 
 use axum::{
+    Json, Router,
     extract::{Path, State},
     http::StatusCode,
     routing::get,
-    Json, Router,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize)]
 struct Case {
@@ -49,7 +49,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/health", get(health))
-        .route("/cases", get(list_cases))
+        .route("/cases", get(list_cases).post(create_case))
         .route("/cases/{id}", get(get_case))
         .with_state(state);
 
@@ -80,5 +80,33 @@ async fn get_case(
         .cloned()
         .map(Json)
         .ok_or(StatusCode::NOT_FOUND)
-} 
-// s``
+}
+
+#[derive(Deserialize)]
+struct CaseCreate {
+    student_name: String,
+    grade: String,
+}
+
+async fn create_case(
+    State(state): State<AppState>,
+    Json(payload): Json<CaseCreate>,
+) -> Result<(StatusCode, Json<Case>), StatusCode> {
+    let name = payload.student_name.trim();
+    let grade = payload.grade.trim();
+    if name.is_empty() || grade.is_empty() {
+        return Err(StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    let mut cases = state.lock().unwrap();
+    let new_id = cases.iter().map(|c| c.id).max().unwrap_or(0) + 1;
+    let new_case = Case {
+        id: new_id,
+        student_name: name.to_string(),
+        grade: grade.to_string(),
+        status: "รอตรวจ".to_string(),
+    };
+    cases.push(new_case.clone());
+
+    Ok((StatusCode::CREATED, Json(new_case)))
+}
