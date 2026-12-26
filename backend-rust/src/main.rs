@@ -4,7 +4,7 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
-    routing::get,
+    routing::{get, patch},
 };
 use serde::{Deserialize, Serialize};
 
@@ -50,7 +50,8 @@ async fn main() {
     let app = Router::new()
         .route("/health", get(health))
         .route("/cases", get(list_cases).post(create_case))
-        .route("/cases/{id}", get(get_case))
+        .route("/cases/{id}", get(get_case).delete(delete_case))
+        .route("/cases/{id}/status", patch(update_status))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:8000")
@@ -82,10 +83,17 @@ async fn get_case(
         .ok_or(StatusCode::NOT_FOUND)
 }
 
+const ALLOWED_STATUSES: [&str; 3] = ["รอตรวจ", "ส่งกลับ", "รับรองแล้ว"];
+
 #[derive(Deserialize)]
 struct CaseCreate {
     student_name: String,
     grade: String,
+}
+
+#[derive(Deserialize)]
+struct StatusUpdate {
+    status: String,
 }
 
 async fn create_case(
@@ -109,4 +117,33 @@ async fn create_case(
     cases.push(new_case.clone());
 
     Ok((StatusCode::CREATED, Json(new_case)))
+}
+
+async fn update_status(
+    State(state): State<AppState>,
+    Path(id): Path<u32>,
+    Json(payload): Json<StatusUpdate>,
+) -> Result<Json<Case>, StatusCode> {
+    if !ALLOWED_STATUSES.contains(&payload.status.as_str()) {
+        return Err(StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    let mut cases = state.lock().unwrap();
+    let case = cases
+        .iter_mut()
+        .find(|c| c.id == id)
+        .ok_or(StatusCode::NOT_FOUND)?;
+    case.status = payload.status;
+    Ok(Json(case.clone()))
+}
+
+async fn delete_case(State(state): State<AppState>, Path(id): Path<u32>) -> StatusCode {
+    let mut cases = state.lock().unwrap();
+    match cases.iter().position(|c| c.id == id) {
+        Some(index) => {
+            cases.remove(index);
+            StatusCode::NO_CONTENT
+        }
+        None => StatusCode::NOT_FOUND,
+    }
 }
