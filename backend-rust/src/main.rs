@@ -2,11 +2,13 @@ use std::sync::{Arc, Mutex};
 
 use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, patch},
 };
 use serde::{Deserialize, Serialize};
+
+const ALLOWED_STATUSES: [&str; 3] = ["รอตรวจ", "ส่งกลับ", "รับรองแล้ว"];
 
 #[derive(Clone, Serialize)]
 struct Case {
@@ -21,7 +23,22 @@ struct Health {
     status: &'static str,
 }
 
-// ข้อมูลเก็บใน Vec ในหน่วยความจำ — ปิดเซิร์ฟเวอร์แล้วหาย (ยังไม่มีฐานข้อมูล)
+#[derive(Deserialize)]
+struct CaseCreate {
+    student_name: String,
+    grade: String,
+}
+
+#[derive(Deserialize)]
+struct StatusUpdate {
+    status: String,
+}
+
+#[derive(Deserialize)]
+struct CaseFilter {
+    status: Option<String>,
+}
+
 type AppState = Arc<Mutex<Vec<Case>>>;
 
 #[tokio::main]
@@ -65,9 +82,20 @@ async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
 }
 
-async fn list_cases(State(state): State<AppState>) -> Json<Vec<Case>> {
+async fn list_cases(
+    State(state): State<AppState>,
+    Query(filter): Query<CaseFilter>,
+) -> Json<Vec<Case>> {
     let cases = state.lock().unwrap();
-    Json(cases.clone())
+    let result: Vec<Case> = match filter.status {
+        Some(status) => cases
+            .iter()
+            .filter(|c| c.status == status)
+            .cloned()
+            .collect(),
+        None => cases.clone(),
+    };
+    Json(result)
 }
 
 async fn get_case(
@@ -81,19 +109,6 @@ async fn get_case(
         .cloned()
         .map(Json)
         .ok_or(StatusCode::NOT_FOUND)
-}
-
-const ALLOWED_STATUSES: [&str; 3] = ["รอตรวจ", "ส่งกลับ", "รับรองแล้ว"];
-
-#[derive(Deserialize)]
-struct CaseCreate {
-    student_name: String,
-    grade: String,
-}
-
-#[derive(Deserialize)]
-struct StatusUpdate {
-    status: String,
 }
 
 async fn create_case(
