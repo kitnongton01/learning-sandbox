@@ -1,5 +1,4 @@
-use std::sync::{Arc, Mutex};
-
+use axum::http::HeaderValue;
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
@@ -7,6 +6,8 @@ use axum::{
     routing::{get, patch},
 };
 use serde::{Deserialize, Serialize};
+use std::sync::{Arc, Mutex};
+use tower_http::cors::{Any, CorsLayer};
 
 const ALLOWED_STATUSES: [&str; 3] = ["รอตรวจ", "ส่งกลับ", "รับรองแล้ว"];
 
@@ -64,12 +65,18 @@ async fn main() {
         },
     ]));
 
+    let cors = CorsLayer::new()
+        .allow_origin("http://localhost:5173".parse::<HeaderValue>().unwrap())
+        .allow_methods(Any)
+        .allow_headers(Any);
+
     let app = Router::new()
         .route("/health", get(health))
         .route("/cases", get(list_cases).post(create_case))
         .route("/cases/{id}", get(get_case).delete(delete_case))
         .route("/cases/{id}/status", patch(update_status))
-        .with_state(state);
+        .with_state(state)
+        .layer(cors);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:8000")
         .await
